@@ -12,6 +12,7 @@
     "lint": "eslint . --ignore-pattern eslint.config.mjs"
   },
   "dependencies": {
+    "express": "^5.2.1",
     "ws": "^8.21.1"
   },
   "devDependencies": {
