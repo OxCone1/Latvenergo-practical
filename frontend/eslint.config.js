@@ -1,9 +1,17 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig, globalIgnores } from 'eslint/config'
+import { FlatCompat } from '@eslint/eslintrc'
 import globals from 'globals'
 import js from '@eslint/js'
 import pluginVue from 'eslint-plugin-vue'
 import pluginOxlint from 'eslint-plugin-oxlint'
 import skipFormatting from 'eslint-config-prettier/flat'
+
+const compat = new FlatCompat({
+  baseDirectory: path.dirname(fileURLToPath(import.meta.url)),
+  recommendedConfig: js.configs.recommended,
+})
 
 export default defineConfig([
   {
@@ -22,6 +30,12 @@ export default defineConfig([
   },
 
   js.configs.recommended,
+
+  ...compat.extends('airbnb-base').map((config) => ({
+    ...config,
+    files: ['src/**/*.{js,mjs,jsx,vue}'],
+  })),
+
   ...pluginVue.configs['flat/essential'],
 
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
