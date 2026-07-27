@@ -16,12 +16,36 @@ export function useDataSocket() {
     lastUpdated.value = dataPoint.timestamp
   }
 
+  const clearDataPoints = () => {
+    dataPoints.value = []
+    lastUpdated.value = null
+  }
+
   const handleMessage = (event) => {
     try {
-      const { value, timestamp } = JSON.parse(event.data)
-      addDataPoint({ value, timestamp })
+      const { type, value, timestamp, historical } = JSON.parse(event.data)
+
+      if (type === 'purge') {
+        clearDataPoints()
+        return
+      }
+
+      addDataPoint({ value, timestamp, historical })
     } catch (error) {
       console.error('Failed to parse message', error)
+    }
+  }
+
+  // The server answers with a purge message, so the points are cleared by the socket
+  const purge = async () => {
+    try {
+      const response = await fetch(`${API_URL}/purge`, { method: 'POST' })
+      if (!response.ok) throw new Error(`Unexpected status ${response.status}`)
+
+      return true
+    } catch (error) {
+      console.error('Failed to purge data points', error)
+      return false
     }
   }
 
@@ -105,7 +129,7 @@ export function useDataSocket() {
   })
   onBeforeUnmount(stop)
 
-  return { dataPoints, isConnected, lastUpdated }
+  return { dataPoints, isConnected, lastUpdated, purge }
 }
 
 export default useDataSocket

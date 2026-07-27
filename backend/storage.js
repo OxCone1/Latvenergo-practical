@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 
-const { DATABASE_FILE, MAX_DATA_POINTS } = require('./config');
+const { DATABASE_FILE } = require('./config');
 
 fs.mkdirSync(path.dirname(DATABASE_FILE), { recursive: true });
 
@@ -23,18 +23,19 @@ const selectStatement = database.prepare(
 const insertStatement = database.prepare(
   'INSERT INTO data_points (value, timestamp) VALUES (?, ?)',
 );
-const trimStatement = database.prepare(`
-  DELETE FROM data_points
-  WHERE id NOT IN (SELECT id FROM data_points ORDER BY id DESC LIMIT ?)
-`);
+const deleteStatement = database.prepare('DELETE FROM data_points');
 
-// Last stored data in chronological order
-const readDataPoints = () => selectStatement.all(MAX_DATA_POINTS).reverse();
+// Newest stored data points in chronological order
+const readDataPoints = (limit) => selectStatement.all(limit).reverse();
 
-// Stores a new data point and drops everything above the limit
+// Stores a new data point, the table keeps every point ever generated
 const appendDataPoint = ({ value, timestamp }) => {
   insertStatement.run(value, timestamp);
-  trimStatement.run(MAX_DATA_POINTS);
 };
 
-module.exports = { readDataPoints, appendDataPoint };
+// Drops the whole stored history
+const clearDataPoints = () => {
+  deleteStatement.run();
+};
+
+module.exports = { readDataPoints, appendDataPoint, clearDataPoints };

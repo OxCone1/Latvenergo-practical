@@ -10,7 +10,7 @@ const MIN_VALUE = 0;
 const MAX_VALUE = 100;
 const MAX_DEVIATION = 0.3;
 
-// Max data records kept in storage
+// Max data records preloaded from storage and kept in memory
 const MAX_DATA_POINTS = 15;
 
 // SQLite database file holding the stored data points
