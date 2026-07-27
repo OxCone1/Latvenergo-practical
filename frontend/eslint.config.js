@@ -36,6 +36,15 @@ export default defineConfig([
     files: ['src/**/*.{js,mjs,jsx,vue}'],
   })),
 
+  {
+    name: 'app/language-options',
+    files: ['src/**/*.{js,mjs,jsx,vue}'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+    },
+  },
+
   ...pluginVue.configs['flat/essential'],
 
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
